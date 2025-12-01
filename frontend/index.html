@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AG_LP Thesis Project</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-color: #f3f4f6;
+            --sidebar-bg: #1f2937;
+            --text-color: #374151;
+            --white: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+            color: #60a5fa;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            cursor: pointer;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background-color: #374151;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        /* Components */
+        .card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin-top: 0;
+        }
+
+        input,
+        button,
+        textarea {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        /* Chat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+
+        .chat-box {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f9fafb;
+        }
+
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            background-color: #dbeafe;
+            color: #1e40af;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message.bot {
+            background-color: #e5e7eb;
+            color: #1f2937;
+            align-self: flex-start;
+        }
+
+        /* Path */
+        .path-step {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 15px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .path-step::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            background: var(--white);
+            border: 4px solid var(--primary-color);
+            border-radius: 50%;
+        }
+
+        /* Graph */
+        #graph-container {
+            width: 100%;
+            height: 500px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h2>AG_LP System</h2>
+        <div class="nav-item active" onclick="showSection('login-section')">Login</div>
+        <div class="nav-item" onclick="showSection('dashboard-section')">Dashboard</div>
+        <div class="nav-item" onclick="showSection('graph-section')">Graph View</div>
+        <div class="nav-item" onclick="showSection('chat-section')">Tutor Chat</div>
+        <div class="nav-item" onclick="showSection('quiz-section')">Quiz & Eval</div>
+        <div class="nav-item" onclick="showSection('admin-section')">Admin</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Login Section -->
+        <div id="login-section" class="section active">
+            <div class="card" style="max-width: 400px; margin: 50px auto;">
+                <h2>Start Learning Session</h2>
+                <p>Enter your details to generate a personalized path.</p>
+                <input type="text" id="user-id" placeholder="User ID (e.g., student1)" value="student1">
+                <input type="text" id="goal" placeholder="Learning Goal (e.g., SQL Basics)" value="SQL Basics">
+                <button onclick="startSession()">Start Journey</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="section">
+            <h1>Dashboard</h1>
+            <div class="card">
+                <h3>Your Learning Path</h3>
+                <div id="path-display">
+                    <p>No path generated yet. Please start a session.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graph Section -->
+        <div id="graph-section" class="section">
+            <h1>Knowledge Graph</h1>
+            <div class="card">
+                <p>Visualizing concepts and relationships from the Neo4j Database.</p>
+                <div id="graph-container"></div>
+                <button onclick="loadGraph()" style="width: auto; margin-top: 10px;">Refresh Graph</button>
+            </div>
+        </div>
+
+        <!-- Chat Section -->
+        <div id="chat-section" class="section">
+            <h1>AI Tutor</h1>
+            <div class="card chat-container">
+                <div class="chat-box" id="chat-box">
+                    <div class="message bot">Hello! I'm your AI Tutor. I use the Socratic method to help you learn. What
+                        would you like to discuss?</div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="chat-input" placeholder="Ask a question..."
+                        onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()" style="width: auto;">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div id="quiz-section" class="section">
+            <h1>Quiz & Evaluation</h1>
+            <div class="card">
+                <h3>Test Your Knowledge</h3>
+                <label>Topic</label>
+                <select id="quiz-topic" style="margin-bottom: 10px; width: 100%; padding: 10px;">
+                    <option value="SQL Basics">SQL Basics</option>
+                    <option value="SELECT Statement">SELECT Statement</option>
+                    <option value="WHERE Clause">WHERE Clause</option>
+                </select>
+                <label>Question</label>
+                <p id="quiz-question">What is the main purpose of this concept?</p>
+                <textarea id="quiz-answer" rows="4" placeholder="Type your answer here..."></textarea>
+                <button onclick="submitQuiz()">Submit Answer</button>
+            </div>
+            <div id="quiz-result" class="card" style="display: none; border-left: 5px solid #10b981;">
+                <h3>Evaluation Result</h3>
+                <p><strong>Score:</strong> <span id="eval-score"></span></p>
+                <p><strong>Feedback:</strong> <span id="eval-feedback"></span></p>
+                <p><strong>Recommendation:</strong> <span id="eval-rec"></span></p>
+            </div>
+        </div>
+
+        <!-- Admin Section -->
+        <div id="admin-section" class="section">
+            <h1>Admin Console</h1>
+            <div class="card">
+                <h3>Knowledge Graph Ingestion</h3>
+                <p>Trigger the Knowledge Extraction Agent to parse sample data and populate the graph.</p>
+                <button onclick="triggerExtraction()">Run Extraction Agent</button>
+                <pre id="extraction-result"
+                    style="background: #f3f4f6; padding: 10px; border-radius: 6px; margin-top: 10px; display: none;"></pre>
+                border: 1px solid #d1d5db;
+                width: 100%;
+                box-sizing: border-box;
+                margin-bottom: 10px;
+                }
+
+                button {
+                background-color: var(--primary-color);
+                color: white;
+                border: none;
+                cursor: pointer;
+                font-weight: 600;
+                }
+
+                button:hover {
+                opacity: 0.9;
+                }
+
+                /* Chat */
+                .chat-container {
+                display: flex;
+                flex-direction: column;
+                height: 500px;
+                }
+
+                .chat-box {
+                flex: 1;
+                overflow-y: auto;
+                border: 1px solid #e5e7eb;
+                border-radius: 6px;
+                padding: 15px;
+                margin-bottom: 10px;
+                background: #f9fafb;
+                }
+
+                .message {
+                margin-bottom: 10px;
+                padding: 10px;
+                border-radius: 8px;
+                max-width: 80%;
+                }
+
+                .message.user {
+                background-color: #dbeafe;
+                color: #1e40af;
+                align-self: flex-end;
+                margin-left: auto;
+                }
+
+                .message.bot {
+                background-color: #e5e7eb;
+                color: #1f2937;
+                align-self: flex-start;
+                }
+
+                /* Path */
+                .path-step {
+                border-left: 4px solid var(--primary-color);
+                padding-left: 15px;
+                margin-bottom: 20px;
+                position: relative;
+                }
+
+                .path-step::before {
+                content: '';
+                position: absolute;
+                left: -10px;
+                top: 0;
+                width: 16px;
+                height: 16px;
+                background: var(--white);
+                border: 4px solid var(--primary-color);
+                border-radius: 50%;
+                }
+
+                /* Graph */
+                #graph-container {
+                width: 100%;
+                height: 500px;
+                border: 1px solid #e5e7eb;
+                border-radius: 8px;
+                background: #f9fafb;
+                }
+
+                @keyframes fadeIn {
+                from {
+                opacity: 0;
+                transform: translateY(10px);
+                }
+
+                to {
+                opacity: 1;
+                transform: translateY(0);
+                }
+                }
+                </style>
+                </head>
+
+                <body>
+
+                    <!-- Sidebar -->
+                    <div class="sidebar">
+                        <h2>AG_LP System</h2>
+                        <div class="nav-item active" onclick="showSection('login-section')">Login</div>
+                        <div class="nav-item" onclick="showSection('dashboard-section')">Dashboard</div>
+                        <div class="nav-item" onclick="showSection('graph-section')">Graph View</div>
+                        <div class="nav-item" onclick="showSection('chat-section')">Tutor Chat</div>
+                        <div class="nav-item" onclick="showSection('quiz-section')">Quiz & Eval</div>
+                        <div class="nav-item" onclick="showSection('admin-section')">Admin</div>
+                    </div>
+
+                    <!-- Main Content -->
+                    <div class="main-content">
+
+                        <!-- Login Section -->
+                        <div id="login-section" class="section active">
+                            <div class="card" style="max-width: 400px; margin: 50px auto;">
+                                <h2>Start Learning Session</h2>
+                                <p>Enter your details to generate a personalized path.</p>
+                                <input type="text" id="user-id" placeholder="User ID (e.g., student1)" value="student1">
+                                <input type="text" id="goal" placeholder="Learning Goal (e.g., SQL Basics)"
+                                    value="SQL Basics">
+                                <button onclick="startSession()">Start Journey</button>
+                            </div>
+                        </div>
+
+                        <!-- Dashboard Section -->
+                        <div id="dashboard-section" class="section">
+                            <h1>Dashboard</h1>
+                            <div class="card">
+                                <h3>Your Learning Path</h3>
+                                <div id="path-display">
+                                    <p>No path generated yet. Please start a session.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Graph Section -->
+                        <div id="graph-section" class="section">
+                            <h1>Knowledge Graph</h1>
+                            <div class="card">
+                                <p>Visualizing concepts and relationships from the Neo4j Database.</p>
+                                <div id="graph-container"></div>
+                                <button onclick="loadGraph()" style="width: auto; margin-top: 10px;">Refresh
+                                    Graph</button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Section -->
+                        <div id="chat-section" class="section">
+                            <h1>AI Tutor</h1>
+                            <div class="card chat-container">
+                                <div class="chat-box" id="chat-box">
+                                    <div class="message bot">Hello! I'm your AI Tutor. I use the Socratic method to help
+                                        you learn. What
+                                        would you like to discuss?</div>
+                                </div>
+                                <div style="display: flex; gap: 10px;">
+                                    <input type="text" id="chat-input" placeholder="Ask a question..."
+                                        onkeypress="if(event.key==='Enter') sendMessage()">
+                                    <button onclick="sendMessage()" style="width: auto;">Send</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quiz Section -->
+                        <div id="quiz-section" class="section">
+                            <h1>Quiz & Evaluation</h1>
+                            <div class="card">
+                                <h3>Test Your Knowledge</h3>
+                                <label>Topic</label>
+                                <select id="quiz-topic" style="margin-bottom: 10px; width: 100%; padding: 10px;">
+                                    <option value="SQL Basics">SQL Basics</option>
+                                    <option value="SELECT Statement">SELECT Statement</option>
+                                    <option value="WHERE Clause">WHERE Clause</option>
+                                </select>
+                                <label>Question</label>
+                                <p id="quiz-question">What is the main purpose of this concept?</p>
+                                <textarea id="quiz-answer" rows="4" placeholder="Type your answer here..."></textarea>
+                                <button onclick="submitQuiz()">Submit Answer</button>
+                            </div>
+                            <div id="quiz-result" class="card" style="display: none; border-left: 5px solid #10b981;">
+                                <h3>Evaluation Result</h3>
+                                <p><strong>Score:</strong> <span id="eval-score"></span></p>
+                                <p><strong>Feedback:</strong> <span id="eval-feedback"></span></p>
+                                <p><strong>Recommendation:</strong> <span id="eval-rec"></span></p>
+                            </div>
+                        </div>
+
+                        <!-- Admin Section -->
+                        <div id="admin-section" class="section">
+                            <h1>Admin Console</h1>
+                            <div class="card">
+                                <h3>Knowledge Graph Ingestion</h3>
+                                <p>Trigger the Knowledge Extraction Agent to parse sample data and populate the graph.
+                                </p>
+                                <button onclick="triggerExtraction()">Run Extraction Agent</button>
+                                <pre id="extraction-result"
+                                    style="background: #f3f4f6; padding: 10px; border-radius: 6px; margin-top: 10px; display: none;"></pre>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <script>
+                        const API_URL = '/api';
+                        let currentUserId = '';
+
+                        function showSection(sectionId) {
+                            document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+                            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+                            document.getElementById(sectionId).classList.add('active');
+
+                            // Highlight nav item
+                            const navItems = document.querySelectorAll('.nav-item');
+                            if (sectionId === 'login-section') navItems[0].classList.add('active');
+                            if (sectionId === 'dashboard-section') navItems[1].classList.add('active');
+                            if (sectionId === 'graph-section') navItems[2].classList.add('active');
+                            if (sectionId === 'chat-section') navItems[3].classList.add('active');
+                            if (sectionId === 'quiz-section') navItems[4].classList.add('active');
+                            if (sectionId === 'admin-section') navItems[5].classList.add('active');
+
+                            if (sectionId === 'graph-section') {
+                                loadGraph();
+                            }
+                        }
+
+                        async function loadGraph() {
+                            const container = document.getElementById('graph-container');
+                            try {
+                                const response = await fetch(`${API_URL}/graph`);
+                                const data = await response.json();
+
+                                const nodes = new vis.DataSet(data.nodes);
+                                const edges = new vis.DataSet(data.edges);
+
+                                const networkData = { nodes: nodes, edges: edges };
+                                const options = {
+                                    nodes: { shape: 'box', font: { size: 14 } },
+                                    edges: { arrows: 'to', smooth: { type: 'cubicBezier' } },
+                                    physics: { stabilization: true }
+                                };
+
+                                new vis.Network(container, networkData, options);
+                            } catch (e) {
+                                container.innerHTML = '<p style="padding:20px; color:red;">Error loading graph data. Ensure backend is running.</p>';
+                            }
+                        }
+
+                        async function startSession() {
+                            const userId = document.getElementById('user-id').value;
+                            const goal = document.getElementById('goal').value;
+                            currentUserId = userId;
+
+                            try {
+                                const response = await fetch(`${API_URL}/start`, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ user_id: userId, goal: goal })
+                                });
+                                const data = await response.json();
+
+                                // Render Path
+                                const pathDiv = document.getElementById('path-display');
+                                if (data.path && data.path.length > 0) {
+                                    pathDiv.innerHTML = data.path.map(step => `
+                        <div class="path-step">
+                            <strong>${step.sanitized_concept}</strong><br>
+                            <small>Level: ${step.skill_level} | Time: ${step.time_estimate} mins</small>
+                        </div>
+                    `).join('');
+                                } else {
+                                    pathDiv.innerHTML = '<p>No path found. Try running Extraction in Admin first.</p>';
+                                }
+
+                                showSection('dashboard-section');
+                            } catch (e) {
+                                alert("Error starting session. Make sure backend is running.");
+                            }
+                        }
+
+                        async function sendMessage() {
+                            const input = document.getElementById('chat-input');
+                            const message = input.value;
+                            if (!message) return;
+
+                            addMessage(message, 'user');
+                            input.value = '';
+
+                            const response = await fetch(`${API_URL}/chat`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ user_id: currentUserId, message: message })
+                            });
+
+                            const data = await response.json();
+                            addMessage(data.response, 'bot');
+                        }
+
+                        function addMessage(text, sender) {
+                            const box = document.getElementById('chat-box');
+                            const div = document.createElement('div');
+                            div.className = `message ${sender}`;
+                            div.innerText = text;
+                            box.appendChild(div);
+                            box.scrollTop = box.scrollHeight;
+                        }
+
+                        async function triggerExtraction() {
+                            const btn = document.querySelector('#admin-section button');
+                            btn.disabled = true;
+                            btn.innerText = "Processing...";
+
+                            const response = await fetch(`${API_URL}/extract`, { method: 'POST' });
+                            const data = await response.json();
+
+                            const resultPre = document.getElementById('extraction-result');
+                            resultPre.style.display = 'block';
+                            resultPre.innerText = JSON.stringify(data, null, 2);
+
+                            btn.disabled = false;
+                            btn.innerText = "Run Extraction Agent";
+                        }
+
+                        async function submitQuiz() {
+                            const topic = document.getElementById('quiz-topic').value;
+                            const answer = document.getElementById('quiz-answer').value;
+
+                            const response = await fetch(`${API_URL}/evaluate`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({
+                                    user_id: currentUserId || 'guest',
+                                    topic: topic,
+                                    question: "What is the main purpose?",
+                                    answer: answer
+                                })
+                            });
+
+                            const data = await response.json();
+
+                            document.getElementById('quiz-result').style.display = 'block';
+                            document.getElementById('eval-score').innerText = data.score;
+                            document.getElementById('eval-feedback').innerText = data.feedback;
+                            document.getElementById('eval-rec').innerText = data.next_recommendation;
+                        }
+                    </script>
+
+                </body>
+
+</html>

@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+python-dotenv
+pydantic
+# neo4j  # Commented out to avoid install issues if user doesn't have it, we will mock
+# llama-index # Commented out, we will mock the agent logic for now or use simple classes

@@ -1,0 +1,46 @@
+# Topic: SQL Basics
+Definition: SQL (Structured Query Language) is a standard language for managing and manipulating relational databases.
+Example: SELECT * FROM users;
+Context: Database Management
+Objective: Understand the fundamental purpose of SQL.
+Skill Level: Remember
+Time Estimate: 15
+Difficulty: FOUNDATIONAL
+Priority: 5
+Tags: sql, database, language
+
+# Topic: SELECT Statement
+Definition: The SELECT statement is used to select data from a database. The data returned is stored in a result table, called the result-set.
+Example: SELECT column1, column2 FROM table_name;
+Context: Data Retrieval
+Objective: Learn how to retrieve specific data columns.
+Skill Level: Understand
+Time Estimate: 20
+Difficulty: STANDARD
+Priority: 5
+Prerequisites: SQL Basics
+Tags: select, query, retrieval
+
+# Topic: WHERE Clause
+Definition: The WHERE clause is used to filter records. It is used to extract only those records that fulfill a specified condition.
+Example: SELECT * FROM Customers WHERE Country='Mexico';
+Context: Data Filtering
+Objective: Learn how to filter data based on conditions.
+Skill Level: Apply
+Time Estimate: 25
+Difficulty: STANDARD
+Priority: 4
+Prerequisites: SELECT Statement
+Tags: where, filter, condition
+
+# Topic: JOIN Operations
+Definition: A JOIN clause is used to combine rows from two or more tables, based on a related column between them.
+Example: SELECT Orders.OrderID, Customers.CustomerName FROM Orders INNER JOIN Customers ON Orders.CustomerID = Customers.CustomerID;
+Context: Advanced Data Retrieval
+Objective: Understand how to combine data from multiple tables.
+Skill Level: Analyze
+Time Estimate: 40
+Difficulty: ADVANCED
+Priority: 3
+Prerequisites: WHERE Clause
+Tags: join, inner join, combination
